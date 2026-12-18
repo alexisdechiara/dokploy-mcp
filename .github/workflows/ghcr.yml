@@ -56,6 +56,8 @@ jobs:
             "${{ steps.tags.outputs.pinned }}"
           for _ in $(seq 30); do curl -fs http://localhost:3000/health && break; sleep 1; done
           node scripts/smoke-http.mjs http://localhost:3000/mcp || { docker logs mcp; exit 1; }
+          # Same command as the Dockerfile HEALTHCHECK: a failure would make Swarm restart the service.
+          docker exec mcp wget --no-verbose --tries=1 --spider http://localhost:3000/health
 
       - uses: docker/login-action@v3
         with:
